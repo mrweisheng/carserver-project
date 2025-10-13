@@ -242,6 +242,158 @@
   }
   ```
 
+## 🏷️ 品牌车型管理 API
+
+### 1. 获取所有品牌列表
+- **接口**: `GET /api/brands`
+- **描述**: 获取所有汽车品牌列表，按车辆数量降序排列（热门品牌优先）
+- **请求参数**: 无
+- **响应数据**:
+  ```json
+  {
+    "code": 200,
+    "message": "获取品牌列表成功",
+    "data": {
+      "total_brands": 50,
+      "brands": [
+        {
+          "id": 1,
+          "brand_name": "豐田",
+          "brand_name_en": "TOYOTA",
+          "vehicle_count": 1500,
+          "label": "豐田 (1500辆)"
+        },
+        {
+          "id": 2,
+          "brand_name": "本田",
+          "brand_name_en": "HONDA",
+          "vehicle_count": 1200,
+          "label": "本田 (1200辆)"
+        }
+      ]
+    }
+  }
+  ```
+- **缓存**: 结果缓存1小时，提升响应速度
+- **排序**: 按车辆数量降序，热门品牌优先显示
+
+### 2. 获取指定品牌下的车型列表
+- **接口**: `GET /api/brands/:brandId/models`
+- **描述**: 获取指定品牌下的所有车型，按车辆数量降序排列
+- **路径参数**:
+  - `brandId`: 品牌ID（数字）
+- **响应数据**:
+  ```json
+  {
+    "code": 200,
+    "message": "获取车型列表成功",
+    "data": {
+      "brand": {
+        "id": 1,
+        "brand_name": "豐田",
+        "brand_name_en": "TOYOTA",
+        "vehicle_count": 1500
+      },
+      "total_models": 25,
+      "models": [
+        {
+          "id": 1,
+          "model_name": "VELLFIRE",
+          "vehicle_count": 150,
+          "label": "VELLFIRE (150辆)"
+        },
+        {
+          "id": 2,
+          "model_name": "ALPHARD",
+          "vehicle_count": 120,
+          "label": "ALPHARD (120辆)"
+        }
+      ]
+    }
+  }
+  ```
+- **错误码**: 404(品牌不存在或已禁用)
+- **缓存**: 结果缓存1小时
+
+### 3. 品牌车型模糊搜索 ⭐ 核心功能
+- **接口**: `GET /api/brands/search`
+- **描述**: 高性能品牌车型模糊搜索，支持空格兼容匹配
+- **请求参数**:
+  - `brand`: 字符串，必填，品牌名（中文或英文，支持空格）
+  - `model`: 字符串，必填，车型关键词（支持空格兼容匹配）
+- **搜索特性**:
+  - **品牌匹配**: 去空格后精准匹配（支持中英文品牌名）
+  - **车型匹配**: 模糊匹配，兼容空格差异
+  - **性能优化**: 利用数据库索引，响应速度快
+  - **结果去重**: 自动去除重复车型名称
+- **请求示例**:
+  ```bash
+  GET /api/brands/search?brand=豐田&model=VELLFIRE
+  GET /api/brands/search?brand=TOYOTA&model=VELL FIRE
+  ```
+- **响应数据**:
+  ```json
+  {
+    "code": 200,
+    "message": "搜索成功",
+    "data": {
+      "brand": {
+        "id": 1,
+        "brand_name": "豐田",
+        "brand_name_en": "TOYOTA",
+        "vehicle_count": 1500
+      },
+      "search_keyword": "VELLFIRE",
+      "total_matches": 3,
+      "models": [
+        {
+          "model_name": "VELLFIRE 2.5",
+          "vehicle_count": 25
+        },
+        {
+          "model_name": "VELLFIRE HYBRID",
+          "vehicle_count": 18
+        },
+        {
+          "model_name": "VELLFIRE EXECUTIVE LOUNGE",
+          "vehicle_count": 12
+        }
+      ]
+    }
+  }
+  ```
+- **空格兼容性**:
+  - 输入 `"VELL FIRE"` 能匹配数据库中的 `"VELLFIRE"`
+  - 输入 `"VELLFIRE"` 能匹配数据库中的 `"VELL FIRE"`
+  - 支持各种空格格式的智能匹配
+- **错误码**: 400(参数缺失), 404(品牌不存在)
+- **缓存**: 搜索结果缓存30分钟
+- **性能**: 限制最多返回50个结果，确保快速响应
+
+### 4. 同步品牌车型数据
+- **接口**: `POST /api/brand-models/sync`
+- **描述**: 从vehicles表同步品牌车型数据到专用表（需要管理员权限）
+- **请求头**: `Authorization: Bearer <token>` (必需)
+- **请求参数**: 无
+- **响应数据**:
+  ```json
+  {
+    "code": 200,
+    "message": "品牌车型数据同步成功",
+    "data": {
+      "brands_synced": 50,
+      "models_synced": 500,
+      "sync_time": "2024-01-01T12:00:00.000Z"
+    }
+  }
+  ```
+- **功能说明**:
+  - 从vehicles表提取品牌和车型数据
+  - 自动去重和标准化处理
+  - 更新车辆数量统计
+  - 清除相关缓存
+- **错误码**: 401(未授权), 500(同步失败)
+
 ## 🔒 隐私保护特性
 
 ### 手机号脱敏机制
@@ -342,6 +494,23 @@ curl -X GET "http://localhost:3000/api/vehicles?seats=7&car_brand=豐田&limit=5
 
 # 搜索5座且价格小于50000的车辆
 curl -X GET "http://localhost:3000/api/vehicles?seats=5&max_price=50000&limit=5"
+```
+
+### 7. 品牌车型管理API测试
+```bash
+# 获取所有品牌列表
+curl -X GET "http://localhost:3000/api/brands"
+
+# 获取指定品牌下的车型列表
+curl -X GET "http://localhost:3000/api/brands/1/models"
+
+# 品牌车型模糊搜索（核心功能）
+curl -X GET "http://localhost:3000/api/brands/search?brand=豐田&model=VELLFIRE"
+curl -X GET "http://localhost:3000/api/brands/search?brand=TOYOTA&model=VELL%20FIRE"
+
+# 同步品牌车型数据（需要认证）
+curl -X POST "http://localhost:3000/api/brand-models/sync" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 ## 📞 技术支持

@@ -11,11 +11,50 @@
  Target Server Version : 80042 (8.0.42-0ubuntu0.20.04.1)
  File Encoding         : 65001
 
- Date: 13/09/2025 16:35:30
+ Date: 20/09/2025 16:26:46
 */
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for car_brands
+-- ----------------------------
+DROP TABLE IF EXISTS `car_brands`;
+CREATE TABLE `car_brands`  (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '品牌ID',
+  `brand_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '品牌名称',
+  `brand_name_en` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '品牌英文名',
+  `vehicle_count` int NULL DEFAULT 0 COMMENT '该品牌车辆数量',
+  `is_active` tinyint NULL DEFAULT 1 COMMENT '是否启用：1=启用, 0=禁用',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_brand_name`(`brand_name` ASC) USING BTREE,
+  INDEX `idx_is_active`(`is_active` ASC) USING BTREE,
+  INDEX `idx_vehicle_count`(`vehicle_count` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 58 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for car_models
+-- ----------------------------
+DROP TABLE IF EXISTS `car_models`;
+CREATE TABLE `car_models`  (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '车型ID',
+  `brand_id` int NOT NULL COMMENT '品牌ID',
+  `model_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '车型名称',
+  `model_name_normalized` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '标准化车型名称（去空格、统一大小写）',
+  `vehicle_count` int NULL DEFAULT 0 COMMENT '该车型车辆数量',
+  `is_active` tinyint NULL DEFAULT 1 COMMENT '是否启用：1=启用, 0=禁用',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_brand_model`(`brand_id` ASC, `model_name_normalized` ASC) USING BTREE,
+  INDEX `idx_brand_id`(`brand_id` ASC) USING BTREE,
+  INDEX `idx_is_active`(`is_active` ASC) USING BTREE,
+  INDEX `idx_vehicle_count`(`vehicle_count` ASC) USING BTREE,
+  CONSTRAINT `fk_models_brand` FOREIGN KEY (`brand_id`) REFERENCES `car_brands` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 6024 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for daily_visitors
@@ -45,7 +84,7 @@ CREATE TABLE `daily_visitors`  (
   INDEX `idx_country`(`country` ASC) USING BTREE COMMENT '国家索引',
   INDEX `idx_region`(`region` ASC) USING BTREE COMMENT '省份索引',
   INDEX `idx_city`(`city` ASC) USING BTREE COMMENT '城市索引'
-) ENGINE = InnoDB AUTO_INCREMENT = 2398 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '每日访客统计表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2899 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '每日访客统计表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for ip_location_cache
@@ -240,7 +279,7 @@ CREATE TABLE `vehicle_images`  (
   INDEX `idx_vehicle_id`(`vehicle_id` ASC) USING BTREE,
   INDEX `idx_image_order`(`image_order` ASC) USING BTREE,
   CONSTRAINT `vehicle_images_ibfk_1` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`vehicle_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 136220 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '车辆图片表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 145129 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '车辆图片表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for vehicles
@@ -294,7 +333,7 @@ CREATE TABLE `vehicles`  (
   INDEX `idx_seats_brand`(`seats` ASC, `car_brand` ASC) USING BTREE COMMENT '座位+品牌复合索引',
   INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
   INDEX `idx_publish_status`(`publish_status` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 31784 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '车辆基础信息表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 33715 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '车辆基础信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- View structure for daily_visitor_summary

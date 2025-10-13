@@ -4,6 +4,8 @@ const Vehicle = require('./Vehicle');
 const VehicleImage = require('./VehicleImage');
 const DailyVisitor = require('./DailyVisitor');
 const IPLocationCache = require('./IPLocationCache');
+const CarBrand = require('./CarBrand');
+const CarModel = require('./CarModel');
 
 // 定义模型关联关系
 Vehicle.hasMany(VehicleImage, {
@@ -44,6 +46,19 @@ const syncDatabase = async () => {
   }
 };
 
+// 品牌和车型的关联关系
+CarBrand.hasMany(CarModel, {
+  foreignKey: 'brand_id',
+  sourceKey: 'id',
+  as: 'models'
+});
+
+CarModel.belongsTo(CarBrand, {
+  foreignKey: 'brand_id',
+  targetKey: 'id',
+  as: 'brand'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -51,5 +66,7 @@ module.exports = {
   VehicleImage,
   DailyVisitor,
   IPLocationCache,
+  CarBrand,
+  CarModel,
   syncDatabase
 };

@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const fs = require('fs');
 const path = require('path');
+const cron = require('node-cron');
 require('dotenv').config();
 
 // 确保日志目录存在
@@ -78,11 +79,14 @@ app.use(basicRateLimit);
 const authRoutes = require('./routes/auth');
 const vehicleRoutes = require('./routes/vehicles');
 const visitorRoutes = require('./routes/visitors');
+const brandModelRoutes = require('./routes/brandModels');
 
 // 使用路由
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/visitors', visitorRoutes);
+app.use('/api/brands', brandModelRoutes);
+app.use('/api/brand-models', brandModelRoutes);
 
 // 根路由
 app.get('/', (req, res) => {
@@ -157,6 +161,26 @@ app.listen(PORT, async () => {
   // 同步数据库
   try {
     await syncDatabase();
+    
+    // 初始化品牌车型数据
+    const { initBrandModels } = require('./scripts/initBrandModels');
+    await initBrandModels();
+    
+    // 设置定时任务 - 每天凌晨2点同步品牌车型数据
+    cron.schedule('0 2 * * *', async () => {
+      console.log('🕐 开始执行定时任务：同步品牌车型数据...');
+      try {
+        await initBrandModels();
+        console.log('✅ 定时任务完成：品牌车型数据同步成功');
+      } catch (error) {
+        console.error('❌ 定时任务失败：品牌车型数据同步失败', error);
+      }
+    }, {
+      timezone: "Asia/Shanghai"
+    });
+    
+    console.log('⏰ 定时任务已设置：每天凌晨2点自动同步品牌车型数据');
+    
   } catch (error) {
     console.error('数据库同步失败:', error);
   }
