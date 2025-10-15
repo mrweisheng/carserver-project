@@ -80,6 +80,7 @@ const authRoutes = require('./routes/auth');
 const vehicleRoutes = require('./routes/vehicles');
 const visitorRoutes = require('./routes/visitors');
 const brandModelRoutes = require('./routes/brandModels');
+const voiceSearchRoutes = require('./routes/voiceSearch');
 
 // 使用路由
 app.use('/api/auth', authRoutes);
@@ -87,6 +88,7 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/visitors', visitorRoutes);
 app.use('/api/brands', brandModelRoutes);
 app.use('/api/brand-models', brandModelRoutes);
+app.use('/api/voice-search', voiceSearchRoutes);
 
 // 根路由
 app.get('/', (req, res) => {
@@ -101,6 +103,18 @@ app.get('/', (req, res) => {
         login: 'POST /api/auth/login',
         me: 'GET /api/auth/me',
         logout: 'POST /api/auth/logout'
+      },
+      vehicles: {
+        list: 'GET /api/vehicles',
+        detail: 'GET /api/vehicles/:id',
+        stats: 'GET /api/vehicles/stats',
+        featured: 'GET /api/vehicles/featured',
+        special_offers: 'GET /api/vehicles/special-offers'
+      },
+      voice_search: {
+        search: 'POST /api/voice-search',
+        suggestions: 'GET /api/voice-search/suggestions',
+        stats: 'GET /api/voice-search/stats'
       },
       visitors: {
         stats: 'GET /api/visitors/stats',

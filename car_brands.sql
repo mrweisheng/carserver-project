@@ -1,0 +1,99 @@
+/*
+ Navicat Premium Dump SQL
+
+ Source Server         : car
+ Source Server Type    : MySQL
+ Source Server Version : 80042 (8.0.42-0ubuntu0.20.04.1)
+ Source Host           : 103.117.122.192:3306
+ Source Schema         : car_info_db
+
+ Target Server Type    : MySQL
+ Target Server Version : 80042 (8.0.42-0ubuntu0.20.04.1)
+ File Encoding         : 65001
+
+ Date: 13/10/2025 17:57:44
+*/
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for car_brands
+-- ----------------------------
+DROP TABLE IF EXISTS `car_brands`;
+CREATE TABLE `car_brands`  (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '品牌ID',
+  `brand_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '品牌名称',
+  `brand_name_en` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '品牌英文名',
+  `vehicle_count` int NULL DEFAULT 0 COMMENT '该品牌车辆数量',
+  `is_active` tinyint NULL DEFAULT 1 COMMENT '是否启用：1=启用, 0=禁用',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_brand_name`(`brand_name` ASC) USING BTREE,
+  INDEX `idx_is_active`(`is_active` ASC) USING BTREE,
+  INDEX `idx_vehicle_count`(`vehicle_count` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 58 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of car_brands
+-- ----------------------------
+INSERT INTO `car_brands` VALUES (1, 'INFINITI', NULL, 42, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:13');
+INSERT INTO `car_brands` VALUES (2, 'JEEP', NULL, 32, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:13');
+INSERT INTO `car_brands` VALUES (3, 'MAXUS', NULL, 70, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:13');
+INSERT INTO `car_brands` VALUES (4, 'MG', NULL, 35, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:13');
+INSERT INTO `car_brands` VALUES (5, 'SCANIA', NULL, 23, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (6, 'SMART', NULL, 53, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:14');
+INSERT INTO `car_brands` VALUES (7, '三菱 MITSUBISHI', NULL, 326, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:14');
+INSERT INTO `car_brands` VALUES (8, '中國重汽 SINOTRUK', NULL, 8, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (9, '五十鈴 ISUZU', NULL, 1154, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:14');
+INSERT INTO `car_brands` VALUES (10, '任何 ANY', NULL, 485, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:14');
+INSERT INTO `car_brands` VALUES (11, '保時捷 PORSCHE', NULL, 1334, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (12, '先進 CITROEN', NULL, 26, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (13, '凌志 LEXUS', NULL, 689, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (14, '勞斯萊斯 ROLLS ROYCE', NULL, 105, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (15, '大實力 UD', NULL, 12, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (16, '大發 DAIHATSU', NULL, 37, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:15');
+INSERT INTO `car_brands` VALUES (17, '奧迪 AUDI', NULL, 978, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:16');
+INSERT INTO `car_brands` VALUES (18, '富士 SUBARU', NULL, 415, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:16');
+INSERT INTO `car_brands` VALUES (19, '富豪 VOLVO', NULL, 229, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:16');
+INSERT INTO `car_brands` VALUES (20, '寶馬 BMW', NULL, 2609, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:16');
+INSERT INTO `car_brands` VALUES (21, '平治 MERCEDES-BENZ', NULL, 3514, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:16');
+INSERT INTO `car_brands` VALUES (22, '快意 FIAT', NULL, 33, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:17');
+INSERT INTO `car_brands` VALUES (23, '愛快 ALFAROMEO', NULL, 42, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:17');
+INSERT INTO `car_brands` VALUES (24, '日產 NISSAN', NULL, 837, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:17');
+INSERT INTO `car_brands` VALUES (25, '日野 HINO', NULL, 309, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:17');
+INSERT INTO `car_brands` VALUES (26, '本田 HONDA', NULL, 3024, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:17');
+INSERT INTO `car_brands` VALUES (27, '東風 DONGFENG', NULL, 48, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (28, '林寶堅尼 LAMBORGHINI', NULL, 163, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:18');
+INSERT INTO `car_brands` VALUES (29, '極品 ACURA', NULL, 1, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (30, '標緻 PEUGEOT', NULL, 51, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (31, '歐寶 OPEL', NULL, 1, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (32, '歐霸 IVECO', NULL, 3, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:18');
+INSERT INTO `car_brands` VALUES (33, '比亞迪 BYD', NULL, 122, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:18');
+INSERT INTO `car_brands` VALUES (34, '江淮 JAC', NULL, 21, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (35, '法拉利 FERRARI', NULL, 284, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:19');
+INSERT INTO `car_brands` VALUES (36, '特斯拉 TESLA', NULL, 1156, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:19');
+INSERT INTO `car_brands` VALUES (37, '猛獅 MAN', NULL, 6, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (38, '現代 HYUNDAI', NULL, 243, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:19');
+INSERT INTO `car_brands` VALUES (39, '瑪莎拉蒂 MASERATI', NULL, 194, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:19');
+INSERT INTO `car_brands` VALUES (40, '福士 VOLKSWAGEN', NULL, 543, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:19');
+INSERT INTO `car_brands` VALUES (41, '福特 FORD', NULL, 169, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:20');
+INSERT INTO `car_brands` VALUES (42, '福田 FOTON', NULL, 16, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (43, '積架 JAGUAR', NULL, 86, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:20');
+INSERT INTO `car_brands` VALUES (44, '紳寶 SAAB', NULL, 1, 1, '2025-09-17 17:35:54', '2025-09-17 17:35:54');
+INSERT INTO `car_brands` VALUES (45, '萬事得 MAZDA', NULL, 460, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:20');
+INSERT INTO `car_brands` VALUES (46, '蓮花 LOTUS', NULL, 40, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:20');
+INSERT INTO `car_brands` VALUES (47, '豐田 TOYOTA', NULL, 8318, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (48, '賓利 BENTLEY', NULL, 186, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (49, '起亞 KIA', NULL, 479, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (50, '越野路華 LAND ROVER', NULL, 446, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (51, '路華 ROVER', NULL, 27, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (52, '迷你 MINI', NULL, 370, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:21');
+INSERT INTO `car_brands` VALUES (53, '鈴木 SUZUKI', NULL, 455, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:22');
+INSERT INTO `car_brands` VALUES (54, '阿士頓馬田 ASTON MARTIN', NULL, 47, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:22');
+INSERT INTO `car_brands` VALUES (55, '雙龍 SSANGYONG', NULL, 25, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:22');
+INSERT INTO `car_brands` VALUES (56, '雷諾 RENAULT', NULL, 51, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:22');
+INSERT INTO `car_brands` VALUES (57, '麥拿倫 MCLAREN', NULL, 91, 1, '2025-09-17 17:35:54', '2025-10-13 17:10:22');
+
+SET FOREIGN_KEY_CHECKS = 1;
