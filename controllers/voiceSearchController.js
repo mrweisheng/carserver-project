@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { processPhoneNumber } = require('../utils/phoneMask');
 const { cacheUtils } = require('../utils/cache');
 const aiQueryParser = require('../utils/aiQueryParser');
+const { adjustVehicleListPrices, getPriceAdjustmentPercent } = require('../utils/priceAdjuster');
 
 /**
  * 语音搜索控制器
@@ -166,6 +167,10 @@ class VoiceSearchController {
         return vehicleData;
       });
 
+      // 应用价格调整
+      const adjustmentPercent = getPriceAdjustmentPercent();
+      const finalVehicles = adjustVehicleListPrices(processedVehicles, adjustmentPercent);
+
       // 计算分页信息
       const totalPages = Math.ceil(count / limitNum);
       const hasNext = pageNum < totalPages;
@@ -179,7 +184,7 @@ class VoiceSearchController {
         data: {
           query: query.trim(),
           parsed_params: queryParams,
-          vehicles: processedVehicles,
+          vehicles: finalVehicles,
           pagination: {
             current_page: pageNum,
             total_pages: totalPages,

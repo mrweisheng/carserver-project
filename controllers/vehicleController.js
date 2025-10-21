@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { processPhoneNumber } = require('../utils/phoneMask');
 const { batchExtractContactInfo } = require('../utils/contactExtractor');
 const { cacheUtils } = require('../utils/cache');
+const { adjustVehicleListPrices, adjustVehiclePrices, getPriceAdjustmentPercent } = require('../utils/priceAdjuster');
 
 // 缓存对象 - 服务重启时自动清空
 // 特价车辆缓存
@@ -93,16 +94,16 @@ class VehicleController {
         }
       }
       
-      if (req.query.car_model) {
+      if (car_model) {
         // 支持精确匹配和模糊匹配
-        if (req.query.car_model.startsWith('exact:')) {
+        if (car_model.startsWith('exact:')) {
           // 精确匹配：exact:卡罗拉
-          const exactModel = req.query.car_model.substring(6);
+          const exactModel = car_model.substring(6);
           where.car_model = exactModel;
         } else {
           // 默认模糊匹配：卡罗拉
           where.car_model = {
-            [Op.like]: `%${req.query.car_model}%`
+            [Op.like]: `%${car_model}%`
           };
         }
       }
@@ -113,6 +114,7 @@ class VehicleController {
           // 范围查询：2016-2018
           const [startYear, endYear] = year.split('-').map(y => y.trim());
           if (startYear && endYear && !isNaN(startYear) && !isNaN(endYear)) {
+            // 对于varchar类型的year字段，使用字符串比较（4位年份字符串的字典序与数值序一致）
             where.year = {
               [Op.and]: [
                 { [Op.gte]: startYear },
@@ -125,6 +127,7 @@ class VehicleController {
           const operator = year.match(/^([><]=?)(\d+)/);
           if (operator) {
             const [, op, yearValue] = operator;
+            // 对于varchar类型的year字段，使用字符串比较
             switch (op) {
               case '>':
                 where.year = { [Op.gt]: yearValue };
@@ -276,6 +279,10 @@ class VehicleController {
         return vehicleData;
       });
 
+      // 应用价格调整
+      const adjustmentPercent = getPriceAdjustmentPercent();
+      const finalVehicles = adjustVehicleListPrices(processedVehicles, adjustmentPercent);
+
       // 计算分页信息
       const totalPages = Math.ceil(count / limitNum);
       const hasNext = pageNum < totalPages;
@@ -285,7 +292,7 @@ class VehicleController {
         code: 200,
         message: '查询成功',
         data: {
-          vehicles: processedVehicles,
+          vehicles: finalVehicles,
           pagination: {
             current_page: pageNum,
             total_pages: totalPages,
@@ -799,10 +806,14 @@ class VehicleController {
         vehicleData.phone_number = processPhoneNumber(vehicleData.phone_number, isLoggedIn);
       }
 
+      // 应用价格调整
+      const adjustmentPercent = getPriceAdjustmentPercent();
+      const finalVehicleData = adjustVehiclePrices(vehicleData, adjustmentPercent);
+
       const responseData = {
         code: 200,
         message: '查询成功',
-        data: vehicleData
+        data: finalVehicleData
       };
 
       // 设置缓存（5分钟过期）
@@ -992,12 +1003,16 @@ class VehicleController {
       // 批量提取联系信息
       const extractedVehicles = batchExtractContactInfo(selectedVehicles);
       
+      // 获取价格调整百分比并应用价格调整
+      const adjustmentPercent = getPriceAdjustmentPercent();
+      const adjustedVehicles = adjustVehicleListPrices(extractedVehicles, adjustmentPercent);
+      
       // 更新缓存（存储原始数据，不包含脱敏手机号）
       featuredVehiclesCache.date = today;
-      featuredVehiclesCache.data = extractedVehicles;
+      featuredVehiclesCache.data = adjustedVehicles;
       
       // 处理手机号脱敏
-      const processedVehicles = extractedVehicles.map(vehicleData => {
+      const processedVehicles = adjustedVehicles.map(vehicleData => {
         const result = { ...vehicleData };
         if (result.phone_number) {
           result.phone_number = processPhoneNumber(result.phone_number, isLoggedIn);
@@ -1141,12 +1156,16 @@ class VehicleController {
       // 批量提取联系信息
       const extractedVehicles = batchExtractContactInfo(selectedVehicles);
       
+      // 获取价格调整百分比并应用价格调整
+      const adjustmentPercent = getPriceAdjustmentPercent();
+      const adjustedVehicles = adjustVehicleListPrices(extractedVehicles, adjustmentPercent);
+      
       // 更新缓存（存储原始数据，不包含脱敏手机号）
       latestVehiclesCache.hour = currentHour;
-      latestVehiclesCache.data = extractedVehicles;
+      latestVehiclesCache.data = adjustedVehicles;
       
       // 处理手机号脱敏
-      const processedVehicles = extractedVehicles.map(vehicleData => {
+      const processedVehicles = adjustedVehicles.map(vehicleData => {
         const result = { ...vehicleData };
         if (result.phone_number) {
           result.phone_number = processPhoneNumber(result.phone_number, isLoggedIn);
